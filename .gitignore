@@ -1,0 +1,16 @@
+# the built binary
+/commission-free-dine-qr-ordering
+/commission-free-dine-qr-ordering.exe
+
+# the shop's data — orders, payment references, staff key — never commit it
+*-data.json
+*-data.json.tmp-*
+orders-*.csv
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/
+node_modules/

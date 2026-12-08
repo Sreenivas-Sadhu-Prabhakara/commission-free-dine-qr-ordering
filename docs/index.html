@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Commission-Free Dine-In QR Ordering · Open MSME</title>
+<meta name="description" content="A free, single-binary tool for cafes, quick-service counters and food-court stalls: a QR card on each table opens a phone menu with veg and allergen filters, orders go to a kitchen screen, and customers pay by UPI or QR Ph straight into the shop's own account — no aggregator, no per-order commission.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Dine-in QR Ordering <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Food &amp; beverage · India and the Philippines</p>
+    <h1>Commission-free dine-in QR ordering</h1>
+    <p class="lede">An aggregator's 18 to 30 per cent made some sense for delivery. For a customer already sitting at your table it buys nothing. This puts a QR card on each table that opens your own menu on the customer's phone, sends the order to your kitchen screen, and takes payment by UPI or QR Ph straight into your own account — with no one in the middle taking a cut.</p>
+    <div class="who">
+      <span class="pill">Cafes, QSR, dessert and juice bars, food courts</span>
+      <span class="pill reg">UPI (NPCI) · QR Ph (BSP Circular 1055, s. 2019) · EMV QR</span>
+      <span class="pill">One binary, runs in your shop</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p>It is one small program that runs on a laptop or mini-PC in the shop. Customers' phones reach it over the shop's own Wi-Fi; staff use it from the counter and a kitchen tablet. Nothing is hosted anywhere and nothing is sent to the internet.</p>
+    <ol class="steps">
+      <li><strong>A card on every table.</strong> Each table, counter seat or stall gets its own unguessable code, printed as a QR card by the tool itself. Scanning it opens the menu for that table — no app to install, no sign-up.</li>
+      <li><strong>A menu that respects what people eat.</strong> Every item carries a vegan, vegetarian, egg or non-vegetarian mark, and the allergens it contains. The customer filters by diet and ticks the allergens they must avoid. An item whose allergens the owner has not confirmed is <em>hidden</em> by any allergen filter, never shown as if it were safe.</li>
+      <li><strong>The order goes to the kitchen.</strong> Prices are always taken from the menu on the server, never from the phone. The kitchen board shows every open order oldest first, with notes, and moves it from queued to preparing to ready to served. Choose whether orders reach the kitchen when placed (dine-in, pay later) or only once paid (counter service, pay first).</li>
+      <li><strong>Payment straight to you.</strong> In India the customer taps <em>Pay with a UPI app</em> and their own UPI app opens with your UPI ID and the exact amount filled in. In the Philippines the order shows your QR Ph code to scan with GCash, Maya or any bank app. The cashier marks it paid once the credit shows in the shop's own app, with its reference number — and the same reference cannot be used for two orders.</li>
+      <li><strong>The day closes cleanly.</strong> Sales, money received by route (UPI or QR Ph, and cash), orders still unpaid, refunds owed on paid orders that were cancelled, average order, and — at the commission rate you type in — what an aggregator would have taken. Every order downloads as a CSV for the accounts.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>Kaapi Corner in Bengaluru sets its UPI ID to <code>kaapi.corner@okhdfcbank</code>, chooses <em>tax added on top</em> at a rate its accountant gave it, and enters the 25 per cent its delivery aggregator charges. At Table 4 a customer orders two masala dosas at ₹90.00 and a filter coffee at ₹40.00:</p>
+    <pre>Subtotal                 ₹220.00
+Tax at 5% (added)         ₹11.00     220.00 × 5% = 11.00, rounded half up to the paisa
+Total                    ₹231.00
+
+UPI link in the code:
+upi://pay?pa=kaapi.corner%40okhdfcbank&amp;pn=Kaapi%20Corner&amp;am=231.00&amp;cu=INR&amp;tn=Kaapi%20Corner%20Table%204%20%231
+
+Day close:   received by UPI ₹231.00 · commission at 25% that was not paid: ₹57.75</pre>
+    <p>The 5 per cent is the example's own setting, not a rate this tool asserts. Every amount is held in whole paise or centavos; nothing is worked out in floating point.</p>
+
+    <h2>Who it's for</h2>
+    <p>Small cafes, quick-service counters, dessert and juice bars, carinderias and food-court stalls in <strong>India</strong> and the <strong>Philippines</strong> that want their dine-in and pickup customers to order and pay without handing a fifth of every bill to an app. It suits a single shop with one Wi-Fi network and one machine to run it on.</p>
+
+    <h2>The rules and standards it implements</h2>
+    <h3>UPI (India)</h3>
+    <p>The Unified Payments Interface is operated by the <strong>National Payments Corporation of India (NPCI)</strong>. The tool builds a payment link in NPCI's <code>upi://pay</code> deep-link format with the payee address (<code>pa</code>), payee name (<code>pn</code>), amount (<code>am</code>, two decimals), currency (<code>cu=INR</code>) and a note (<code>tn</code>) naming the table and order. On the customer's phone the link opens any installed UPI app; the same text in a QR code works from any UPI app's scanner. It deliberately sends no merchant-only parameters, because some apps refuse them for an ordinary bank UPI ID. A business or merchant UPI ID from your bank is the better choice: some apps limit payments by link to a personal UPI ID.</p>
+    <h3>QR Ph (Philippines)</h3>
+    <p>QR Ph is the national QR code standard for payments adopted by the <strong>Bangko Sentral ng Pilipinas under BSP Circular No. 1055, Series of 2019</strong>, built on the <strong>EMVCo QR Code Specification for Payment Systems, Merchant-Presented Mode</strong>. You scan the static QR Ph code your bank or e-wallet issued the shop and paste the text into settings. The tool reads it field by field, checks its CRC (CRC-16/CCITT-FALSE, field 63), and refuses one that is not in pesos (currency 608), not for country PH, has been altered, or already has an amount fixed in it. It then shows the code on every order. Optionally — and only after you have tested it with your own account — it re-issues the code per order with the amount in field 54 and the initiation field set to dynamic, recomputing the CRC. Not every bank's app is known to accept that, which is why it is off by default.</p>
+    <h3>QR codes</h3>
+    <p>The table cards and payment codes are drawn by the tool's own encoder, written to <strong>ISO/IEC 18004</strong> (byte mode, error-correction level M, versions 1 to 40, mask chosen by the standard's penalty rules). No online QR generator is ever called. Its tests check the Reed-Solomon output against the standard's published worked example and the format and version words against the standard's tables, and its codes were decoded with an independent QR decoder during development.</p>
+    <h3>Allergens and diet marks</h3>
+    <p>The starting allergen list follows the <strong>Codex General Standard for the Labelling of Pre-packaged Foods (CXS 1-1985)</strong>. Codex has been revising that list and national rules differ, so it is a list you edit — add sesame, mustard or whatever your customers need — not a legal finding. The diet mark (vegan, vegetarian, egg, non-vegetarian) is the owner's own statement about each dish.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre>git clone https://github.com/Sreenivas-Sadhu-Prabhakara/commission-free-dine-qr-ordering
+cd commission-free-dine-qr-ordering
+go build -o commission-free-dine-qr-ordering .
+
+# so customers' phones on the shop Wi-Fi can reach it:
+./commission-free-dine-qr-ordering -addr 0.0.0.0:8080 -data ~/shop/orders.json
+
+# run the tests
+go test ./...</pre>
+    <p>It prints a <strong>staff key</strong> and the address phones should use. Open <code>http://localhost:8080/</code>, type the staff key, then: under <em>Settings</em> set your shop name, country, UPI ID or QR Ph code and the public address; add items under <em>Menu</em>; add tables and print their cards under <em>Tables &amp; QR cards</em>; and keep the <em>Kitchen board</em> open on a screen the kitchen can see. With no <code>-addr</code> it listens on this computer only, which is right for trying it out.</p>
+
+    <h2>Features</h2>
+    <div class="featgrid">
+      <div class="feat"><h3>Own-channel ordering</h3><p>QR card per table or stall, phone menu, cart priced by the server, order note per line and per order.</p></div>
+      <div class="feat"><h3>Diet and allergen filters</h3><p>Vegan, vegetarian, egg and non-vegetarian marks; allergen avoidance that hides unconfirmed dishes instead of guessing.</p></div>
+      <div class="feat"><h3>Kitchen board</h3><p>Open orders oldest first, ageing in minutes, one tap per step, pay-first or pay-later per shop.</p></div>
+      <div class="feat"><h3>UPI and QR Ph</h3><p>A UPI link with the exact amount, or your QR Ph code with optional per-order amount; cash at the counter too.</p></div>
+      <div class="feat"><h3>Payment records that add up</h3><p>Reference number required for UPI and QR Ph, duplicates refused, paid-then-cancelled orders tracked until refunded.</p></div>
+      <div class="feat"><h3>Day close and CSV</h3><p>Sales, money in by route, unpaid, refunds owed, average order, commission avoided, and a CSV per day.</p></div>
+    </div>
+
+    <h2>What it stores</h2>
+    <p>One JSON file at the path given by <code>-data</code>: settings, menu, tables, orders and payment references, and the staff key. It is written with owner-only permissions and atomically, so a power cut mid-service leaves the previous good copy. Back it up by copying that one file. Customers' phones see only the menu and their own order; the order link carries a long random token, and the payment reference is never shown to the customer.</p>
+
+    <div class="note">
+      <p><strong>Scope and accuracy.</strong> This tool does not process payments and cannot see your bank account: it builds the code the customer pays with and records what the cashier confirms. It is not a payment aggregator or gateway, and the charges your own bank or payment provider makes, if any, are between you and them. It does not print GST, VAT or official receipts — a BIR-registered receipt or a GST tax invoice still comes from your existing billing system. Tax is a rate you set, not one the tool asserts; check current rules with your accountant. It has no delivery, no online ordering from outside the shop, no loyalty and no inventory.</p>
+      <p>It runs over plain HTTP on your own Wi-Fi. Anyone on that network can open a table's menu; keep staff devices on a network you control and treat the staff key like a till key.</p>
+    </div>
+
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

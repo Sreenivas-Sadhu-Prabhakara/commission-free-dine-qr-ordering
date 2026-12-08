@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Order at your table · Dine-in QR Ordering</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script src="/assets/theme-init.js"></script>
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/accent.css">
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body class="cust">
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> <span id="shop-name">Menu</span></span>
+    <span class="sp"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── menu ───────── -->
+  <section id="menu-view" hidden>
+    <div class="hero">
+      <p class="eyebrow" id="table-label"></p>
+      <h1>What would you like?</h1>
+      <p class="lede" id="pay-hint"></p>
+    </div>
+
+    <div class="filters">
+      <div class="seg" role="group" aria-label="Diet">
+        <button type="button" data-diet="" aria-pressed="true">Everything</button>
+        <button type="button" data-diet="egg" aria-pressed="false">Veg + egg</button>
+        <button type="button" data-diet="veg" aria-pressed="false">Vegetarian</button>
+        <button type="button" data-diet="vegan" aria-pressed="false">Vegan</button>
+      </div>
+      <details id="allergen-box">
+        <summary>Avoid allergens</summary>
+        <p class="hintp">Ticking an allergen hides every dish that contains it <strong>and</strong> every dish whose allergens the kitchen has not confirmed. If an allergy is serious, please also tell the staff.</p>
+        <div class="toggles" id="allergens"></div>
+      </details>
+      <p class="hintp" id="hidden-count" hidden></p>
+    </div>
+
+    <div id="menu"></div>
+
+    <div class="field">
+      <label for="order-note">Note for the kitchen <span class="hint">optional</span></label>
+      <input type="text" id="order-note" maxlength="200" placeholder="e.g. less spicy, all together">
+    </div>
+  </section>
+
+  <!-- ───────── an order ───────── -->
+  <section id="order-view" hidden>
+    <div class="hero">
+      <p class="eyebrow" id="o-table"></p>
+      <h1 id="o-title">Order</h1>
+      <p class="lede" id="o-lede"></p>
+    </div>
+    <div class="steps-status" id="o-steps" aria-label="Order progress"></div>
+
+    <section class="card" id="o-pay" hidden>
+      <h2>Pay <span id="o-amount"></span></h2>
+      <p class="hintp" id="o-pay-hint"></p>
+      <div class="btnrow"><a class="btn primary" id="o-upi" hidden>Pay with a UPI app</a></div>
+      <div class="qrbox"><img id="o-qr" alt="QR code to pay this order"></div>
+      <p class="hintp" id="o-pay-after">After paying, show the confirmation to the staff. The order is marked paid once the money reaches the shop's own account — no app or middleman takes a cut.</p>
+    </section>
+
+    <section class="card">
+      <h2>Your order</h2>
+      <table class="breakdown" id="o-lines"></table>
+      <p class="hintp" id="o-note" hidden></p>
+      <div class="btnrow">
+        <button class="btn ghost" type="button" id="o-cancel" hidden>Cancel this order</button>
+        <a class="btn ghost" id="o-more">Order something else</a>
+      </div>
+    </section>
+  </section>
+</main>
+
+<div class="cartbar" id="cartbar" hidden>
+  <div class="wrap">
+    <div><div class="tot" id="cart-total"></div><div class="cnt" id="cart-count"></div></div>
+    <button class="btn primary" type="button" id="place">Place order</button>
+  </div>
+</div>
+
+<script src="/assets/ui.js"></script>
+<script src="/assets/common.js"></script>
+<script src="/assets/customer.js"></script>
+</body>
+</html>

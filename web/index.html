@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Commission-Free Dine-In QR Ordering · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Dine-in QR Ordering <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <button class="themer" type="button" id="logout" hidden>Lock</button>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Food &amp; beverage · India and the Philippines</p>
+    <h1>Table QR ordering with no per-order commission</h1>
+    <p class="lede">Customers scan the card on the table, order from their own phone, and pay by UPI or QR Ph straight into your account. Orders land on the kitchen screen. Nothing goes through an aggregator, and nothing leaves this machine.</p>
+    <div class="who">
+      <span class="pill">Cafes, QSR, dessert and juice bars, food courts</span>
+      <span class="pill reg">UPI (NPCI) · QR Ph (BSP)</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <!-- ───────── staff key ───────── -->
+  <section class="card panel" id="login" hidden>
+    <h2>Staff key</h2>
+    <p class="hintp">The staff key is printed in the terminal window when the tool starts. Enter it once on each device the staff use — the counter laptop, the kitchen tablet. It is kept in this browser only.</p>
+    <form id="login-form" class="row2">
+      <div class="field"><label for="key">Staff key</label><input type="password" id="key" autocomplete="current-password" required></div>
+      <div class="field"><label>&nbsp;</label><button class="btn primary" type="submit">Open staff screens</button></div>
+    </form>
+  </section>
+
+  <div id="app" hidden>
+    <nav class="tabs seg" aria-label="Sections">
+      <button type="button" data-tab="kitchen" aria-pressed="true">Kitchen board</button>
+      <button type="button" data-tab="close" aria-pressed="false">Cashier &amp; day close</button>
+      <button type="button" data-tab="menu" aria-pressed="false">Menu</button>
+      <button type="button" data-tab="tables" aria-pressed="false">Tables &amp; QR cards</button>
+      <button type="button" data-tab="settings" aria-pressed="false">Settings</button>
+    </nav>
+
+    <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+    <p class="note" id="setup-warn" hidden></p>
+
+    <!-- ───────── kitchen ───────── -->
+    <section class="card panel" id="panel-kitchen">
+      <h2>Open orders, oldest first</h2>
+      <p class="hintp">Refreshes every few seconds. Tap a step to move an order along. An order older than 20 minutes turns red.</p>
+      <div class="counts" id="k-counts"></div>
+      <div class="board" id="board"></div>
+    </section>
+
+    <!-- ───────── close ───────── -->
+    <section class="card panel" id="panel-close" hidden>
+      <h2>Cashier and end-of-day close</h2>
+      <div class="row2">
+        <div class="field"><label for="close-day">Day</label><input type="date" id="close-day"></div>
+        <div class="field"><label>&nbsp;</label><div class="seg"><button class="btn ghost" type="button" id="close-refresh">Refresh</button><button class="btn ghost" type="button" id="close-csv">Download orders CSV</button></div></div>
+      </div>
+      <div class="counts" id="close-counts"></div>
+      <h3 class="sub">Received, by route</h3>
+      <p class="hintp">Match the UPI or QR Ph line against the day's credits in your own bank or e-wallet app, and the cash line against the drawer.</p>
+      <div class="tablewrap"><table class="list" id="close-methods"></table></div>
+      <h3 class="sub">Not yet paid</h3>
+      <div class="tablewrap"><table class="list" id="close-unpaid"></table></div>
+      <h3 class="sub">Refunds owed</h3>
+      <p class="hintp">Orders that were paid and then cancelled. Send the money back from your own app, then record it here.</p>
+      <div class="tablewrap"><table class="list" id="close-refunds"></table></div>
+      <p class="note" id="close-commission"></p>
+
+      <h3 class="sub">Clear old orders</h3>
+      <p class="hintp">Deletes finished orders from before a date to keep the data file small. Download each day's CSV first if you need it for your accounts. Open orders and refunds still owed are never deleted.</p>
+      <div class="row2">
+        <div class="field"><label for="prune-day">Delete finished orders before</label><input type="date" id="prune-day"></div>
+        <div class="field"><label>&nbsp;</label><button class="btn danger" type="button" id="prune">Delete</button></div>
+      </div>
+    </section>
+
+    <!-- ───────── menu ───────── -->
+    <section class="card panel" id="panel-menu" hidden>
+      <h2 id="item-form-title">Add a menu item</h2>
+      <form id="item-form">
+        <input type="hidden" id="item-id">
+        <div class="row3">
+          <div class="field"><label for="item-name">Name</label><input type="text" id="item-name" maxlength="80" required></div>
+          <div class="field"><label for="item-category">Category <span class="hint">menu section</span></label><input type="text" id="item-category" maxlength="40" placeholder="Drinks"></div>
+          <div class="field"><label for="item-price">Price <span class="hint" id="price-hint"></span></label><input type="text" id="item-price" inputmode="decimal" placeholder="120.00" required></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="item-diet">Diet mark</label>
+            <select id="item-diet"><option value="veg">Vegetarian</option><option value="vegan">Vegan</option><option value="egg">Contains egg</option><option value="nonveg">Non-vegetarian</option></select></div>
+          <div class="field"><label for="item-desc">Description <span class="hint">optional</span></label><input type="text" id="item-desc" maxlength="300"></div>
+        </div>
+        <div class="field"><label>Allergens it contains</label><div class="toggles" id="item-allergens"></div></div>
+        <label class="check"><input type="checkbox" id="item-reviewed"> I have checked this item's recipe and the allergens above are complete</label>
+        <label class="check"><input type="checkbox" id="item-available" checked> Available now</label>
+        <div class="btnrow"><button class="btn primary" type="submit">Save item</button><button class="btn ghost" type="button" id="item-reset">Clear form</button></div>
+      </form>
+      <p class="note">An item whose allergens are not confirmed is shown to customers as "allergens not confirmed" and is hidden whenever a customer filters by allergen.</p>
+      <h3 class="sub">Menu</h3>
+      <div class="tablewrap"><table class="list" id="items"></table></div>
+    </section>
+
+    <!-- ───────── tables ───────── -->
+    <section class="card panel" id="panel-tables" hidden>
+      <h2>Tables, counters and stalls</h2>
+      <p class="hintp">Each gets its own unguessable code, so an order always says where it came from. Deleting a table makes its printed card stop working.</p>
+      <form id="table-form" class="row2">
+        <div class="field"><label for="table-label">Label</label><input type="text" id="table-label" maxlength="30" placeholder="Table 4, Counter, Stall 12" required></div>
+        <div class="field"><label>&nbsp;</label><button class="btn primary" type="submit">Add</button></div>
+      </form>
+      <div class="tablewrap"><table class="list" id="tables"></table></div>
+      <div class="btnrow"><button class="btn ghost" type="button" id="cards-make">Show printable cards</button><button class="btn ghost" type="button" id="cards-print" hidden>Print cards</button></div>
+      <div class="cards" id="cards"></div>
+    </section>
+
+    <!-- ───────── settings ───────── -->
+    <section class="card panel" id="panel-settings" hidden>
+      <h2>Settings</h2>
+      <form id="settings-form">
+        <div class="row3">
+          <div class="field"><label for="s-name">Shop name</label><input type="text" id="s-name" maxlength="60" required></div>
+          <div class="field"><label for="s-market">Country</label><select id="s-market"><option value="IN">India (₹, UPI)</option><option value="PH">Philippines (₱, QR Ph)</option></select></div>
+          <div class="field"><label for="s-kitchen">Send to kitchen</label><select id="s-kitchen"><option value="order">When ordered (pay later)</option><option value="payment">When paid (pay first)</option></select></div>
+        </div>
+        <div class="field"><label for="s-url">Public address <span class="hint">what customers' phones open on your Wi-Fi; printed into the table cards</span></label><input type="url" id="s-url" placeholder="http://192.168.1.20:8080"></div>
+        <div class="seg" id="s-lan"></div>
+
+        <h3 class="sub" data-market="IN">UPI</h3>
+        <div class="row2" data-market="IN">
+          <div class="field"><label for="s-vpa">Your UPI ID <span class="hint">a business/merchant UPI ID from your bank is best</span></label><input type="text" id="s-vpa" placeholder="yourshop@okaxis"></div>
+          <div class="field"><label for="s-payee">Payee name shown in the UPI app</label><input type="text" id="s-payee" maxlength="50"></div>
+        </div>
+
+        <h3 class="sub" data-market="PH">QR Ph</h3>
+        <div data-market="PH">
+          <div class="field"><label for="s-qrph">Your static QR Ph code, as text <span class="hint">scan your bank or e-wallet's merchant QR with any QR reader app and paste what it reads — it starts 000201</span></label><textarea id="s-qrph" spellcheck="false"></textarea></div>
+          <p class="hintp" id="s-qrph-info"></p>
+          <label class="check"><input type="checkbox" id="s-qrph-amount"> Put each order's amount into the code (EMV field 54). Test with your own account first — not every bank's app accepts an amount added to a static code.</label>
+        </div>
+
+        <label class="check"><input type="checkbox" id="s-cash"> Also accept cash at the counter</label>
+
+        <h3 class="sub">Tax on the bill</h3>
+        <p class="hintp">Leave the rate at 0 to show menu prices as final. Which rate applies — and whether you may charge it at all — depends on your own registration: check current rules with your accountant.</p>
+        <div class="row3">
+          <div class="field"><label for="s-tax-label">Label</label><input type="text" id="s-tax-label" maxlength="20" placeholder="GST / VAT"></div>
+          <div class="field"><label for="s-tax-rate">Rate</label><div class="inp has-suf"><input type="text" id="s-tax-rate" inputmode="decimal" placeholder="0"><span class="suf">%</span></div></div>
+          <div class="field"><label for="s-tax-incl">Menu prices</label><select id="s-tax-incl"><option value="true">already include it</option><option value="false">have it added on top</option></select></div>
+        </div>
+
+        <div class="field"><label for="s-agg">Aggregator commission you are avoiding <span class="hint">your own figure, only used to show what the day saved</span></label><div class="inp has-suf"><input type="text" id="s-agg" inputmode="decimal" placeholder="0"><span class="suf">%</span></div></div>
+
+        <div class="field"><label for="s-allergens">Allergens your menu is marked for <span class="hint">one per line; the default follows the Codex CXS 1-1985 list — check current rules and add what your customers need (sesame, mustard, celery…)</span></label><textarea id="s-allergens"></textarea></div>
+
+        <div class="btnrow"><button class="btn primary" type="submit">Save settings</button></div>
+      </form>
+      <p class="hintp">Data file: <code id="data-file"></code></p>
+    </section>
+  </div>
+
+  <dialog id="pay-dialog">
+    <h2 id="pd-title">Scan to pay</h2>
+    <div class="bigamt" id="pd-amount"></div>
+    <div class="qrbox"><img id="pd-qr" alt="Payment QR code for this order"></div>
+    <p class="hintp" id="pd-hint"></p>
+    <div class="btnrow"><button class="btn ghost" type="button" id="pd-close">Close</button></div>
+  </dialog>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>Nothing leaves this machine</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/common.js"></script>
+<script src="assets/staff.js"></script>
+</body>
+</html>
